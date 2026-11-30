@@ -26,10 +26,24 @@
       </div>
     </div>
     <div class="topbar-actions">
-      <label class="month-picker" for="month-input">
+      <div class="month-picker">
         <span>Месец</span>
-        <input type="month" id="month-input" />
-      </label>
+        <select id="month-select" aria-label="Месец">
+          <option value="01">Януари</option>
+          <option value="02">Февруари</option>
+          <option value="03">Март</option>
+          <option value="04">Април</option>
+          <option value="05">Май</option>
+          <option value="06">Юни</option>
+          <option value="07">Юли</option>
+          <option value="08">Август</option>
+          <option value="09">Септември</option>
+          <option value="10">Октомври</option>
+          <option value="11">Ноември</option>
+          <option value="12">Декември</option>
+        </select>
+        <select id="year-select" aria-label="Година"></select>
+      </div>
       <span id="server-status" class="status-pill" title="Статус на сървъра">● Свързване…</span>
     </div>
   </header>
@@ -40,7 +54,7 @@
       <div class="card-head">
         <h2>Месечен бюджет</h2>
         <form id="budget-form" class="inline-form">
-          <input type="number" id="budget-input" min="0" step="0.01" placeholder="Лимит (лв.)" required />
+          <input type="number" id="budget-input" min="0" step="0.01" placeholder="Лимит (€)" required />
           <button type="submit" class="btn btn-primary" id="budget-save-btn">Запази</button>
         </form>
       </div>
@@ -48,9 +62,9 @@
       <div id="budget-alert" class="alert hidden">⚠️ Бюджетът е надвишен! Внимавай с харченето.</div>
 
       <div class="budget-stats">
-        <div class="stat"><span class="stat-label">Лимит</span><span class="stat-value" id="stat-limit">0.00 лв.</span></div>
-        <div class="stat"><span class="stat-label">Похарчено</span><span class="stat-value" id="stat-spent">0.00 лв.</span></div>
-        <div class="stat"><span class="stat-label">Остава</span><span class="stat-value" id="stat-remaining">0.00 лв.</span></div>
+        <div class="stat"><span class="stat-label">Лимит</span><span class="stat-value" id="stat-limit">0.00 €</span></div>
+        <div class="stat"><span class="stat-label">Похарчено</span><span class="stat-value" id="stat-spent">0.00 €</span></div>
+        <div class="stat"><span class="stat-label">Остава</span><span class="stat-value" id="stat-remaining">0.00 €</span></div>
       </div>
       <div class="progress"><div class="progress-bar" id="budget-progress"></div></div>
       <p class="progress-label" id="progress-label">Задай бюджет, за да следиш прогреса.</p>
@@ -65,7 +79,7 @@
             <input type="text" id="exp-title" placeholder="напр. Аптека Софарма" required />
           </label>
           <div class="row">
-            <label>Сума (лв.)
+            <label>Сума (€)
               <input type="number" id="exp-amount" min="0.01" step="0.01" placeholder="0.00" required />
             </label>
             <label>Дата
@@ -75,6 +89,14 @@
           <label>Категория
             <select id="exp-category">
               <option value="">✨ Автоматично (AI)</option>
+              <option value="Храна и супермаркет">🛒 Храна и супермаркет</option>
+              <option value="Ресторанти и кафенета">☕ Ресторанти и кафенета</option>
+              <option value="Транспорт и гориво">⛽ Транспорт и гориво</option>
+              <option value="Битови сметки и наем">🏠 Битови сметки и наем</option>
+              <option value="Забавление и свободно време">🎉 Забавление и свободно време</option>
+              <option value="Здраве и аптека">💊 Здраве и аптека</option>
+              <option value="Пазаруване и дрехи">🛍️ Пазаруване и дрехи</option>
+              <option value="Други">📦 Други</option>
             </select>
           </label>
           <button type="submit" class="btn btn-primary" id="expense-submit-btn">Добави разход</button>
@@ -85,11 +107,11 @@
       <section class="card" id="scan-section">
         <h2>📷 Сканирай бележка</h2>
         <label class="dropzone" id="dropzone" for="receipt-input">
-          <input type="file" id="receipt-input" accept="image/*" capture="environment" hidden />
+          <input type="file" id="receipt-input" accept="image/*" hidden />
           <img id="receipt-preview" class="hidden" alt="Преглед на бележката" />
           <div id="dropzone-text">
             <div class="dz-icon">🧾</div>
-            <p><strong>Снимай</strong> или <strong>пусни</strong> снимка тук</p>
+            <p><strong>Качи снимка тук</strong></p>
             <small>JPG, PNG, WEBP · до 5 MB</small>
           </div>
         </label>

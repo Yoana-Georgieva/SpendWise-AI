@@ -24,7 +24,7 @@ const CATEGORY_STYLE = {
 const styleFor = (cat) => CATEGORY_STYLE[cat] || CATEGORY_STYLE["Други"];
 
 const $ = (id) => document.getElementById(id);
-const money = (n) => `${Number(n || 0).toFixed(2)} лв.`;
+const money = (n) => `${Number(n || 0).toFixed(2)} €`;
 const today = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
 const escapeHtml = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
@@ -61,7 +61,7 @@ function setLoading(btn, on) {
   btn.disabled = on;
   btn.classList.toggle("loading", on);
 }
-const currentMonth = () => $("month-input").value;
+const currentMonth = () => `${$("year-select").value}-${$("month-select").value}`;
 
 /* ---------------- Server status ---------------- */
 async function checkServer() {
@@ -95,7 +95,7 @@ function renderBudget(b) {
 
   $("budget-alert").classList.toggle("hidden", !b.is_exceeded);
   $("budget-section").classList.toggle("exceeded", !!b.is_exceeded);
-  if (b.limit_amount > 0) $("budget-input").placeholder = `Текущ: ${b.limit_amount}`;
+  if (b.limit_amount > 0) $("budget-input").placeholder = `Текущ: ${b.limit_amount} €`;
 
   const bar = $("budget-progress");
   const label = $("progress-label");
@@ -130,10 +130,13 @@ $("budget-form").addEventListener("submit", async (e) => {
 });
 
 /* ---------------- Charts ---------------- */
-Chart.defaults.color = "#a5a8c4";
-Chart.defaults.font.family = "Outfit, sans-serif";
+if (typeof Chart !== "undefined") {
+  Chart.defaults.color = "#a5a8c4";
+  Chart.defaults.font.family = "Outfit, sans-serif";
+}
 
 function renderCategoryChart(categories) {
+  if (typeof Chart === "undefined") return;
   const empty = !categories || categories.length === 0;
   $("chart-empty").classList.toggle("hidden", !empty);
   $("category-chart").parentElement.classList.toggle("hidden", empty);
@@ -159,6 +162,7 @@ function renderCategoryChart(categories) {
 }
 
 async function loadPeriods() {
+  if (typeof Chart === "undefined") return;
   const data = await api(`/analytics/periods?group_by=${periodGroup}&month=${currentMonth()}`);
   const labels = data.periods.map((p) => (periodGroup === "day" ? p.period.slice(8) + "." + p.period.slice(5, 7) : p.period));
   const values = data.periods.map((p) => p.total);
@@ -346,16 +350,30 @@ async function refreshAll() {
 }
 
 function init() {
-  $("month-input").value = today().slice(0, 7);
-  $("exp-date").value = today();
-  $("exp-category").insertAdjacentHTML(
-    "beforeend",
-    CATEGORIES.map((c) => `<option value="${c}">${styleFor(c).icon} ${c}</option>`).join("")
-  );
-  $("month-input").addEventListener("change", () => {
+  const now = today();
+  const currentYear = parseInt(now.slice(0, 4), 10);
+  const yearSelect = $("year-select");
+  for (let y = currentYear - 2; y <= currentYear + 2; y++) {
+    yearSelect.insertAdjacentHTML("beforeend", `<option value="${y}">${y}</option>`);
+  }
+  yearSelect.value = String(currentYear);
+  $("month-select").value = now.slice(5, 7);
+  $("exp-date").value = now;
+
+  if ($("exp-category").options.length <= 1) {
+    $("exp-category").insertAdjacentHTML(
+      "beforeend",
+      CATEGORIES.map((c) => `<option value="${c}">${styleFor(c).icon} ${c}</option>`).join("")
+    );
+  }
+
+  const onMonthChange = () => {
     $("insights-body").innerHTML = '<p class="muted">Натисни „Анализирай месеца“, за да получиш персонални съвети.</p>';
     refreshAll();
-  });
+  };
+  $("month-select").addEventListener("change", onMonthChange);
+  yearSelect.addEventListener("change", onMonthChange);
+
   checkServer().then((ok) => ok && refreshAll());
 }
 

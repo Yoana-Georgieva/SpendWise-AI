@@ -52,7 +52,8 @@ h1 { font-size: 1.6rem; font-weight: 700; letter-spacing: -.5px; }
 .grad { background: linear-gradient(90deg, var(--primary), var(--primary-2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .subtitle { color: var(--muted); font-size: .85rem; }
 .topbar-actions { display: flex; gap: 12px; align-items: center; }
-.month-picker { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: .9rem; }
+.month-picker { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: .9rem; flex-wrap: wrap; }
+.month-picker select { width: auto; padding: 9px 12px; cursor: pointer; }
 .status-pill { padding: 6px 12px; border-radius: 999px; font-size: .8rem; background: var(--surface); border: 1px solid var(--border); color: var(--muted); }
 .status-pill.ok { color: var(--accent); }
 .status-pill.err { color: var(--danger); }
