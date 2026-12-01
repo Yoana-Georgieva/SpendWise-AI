@@ -1,4 +1,4 @@
-const API_URL = `http://${window.location.hostname}:8000`;
+const API_URL = `https://spendwise-ai-api.onrender.com`;
 
 const CATEGORIES = [
   "Храна и супермаркет",
