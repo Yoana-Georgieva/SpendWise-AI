@@ -16,8 +16,8 @@ SpendWise AI е full-stack уеб приложение за проследява
 
 ## Демо и изглед от приложението
 
-* **Живо приложение (Frontend):** https://spendwise-ai-api.onrender.com
-* **Интерактивна API документация (Swagger UI):** https://spendwise-ai-frontend1.vercel.app/
+* **Живо приложение (Frontend):** https://spendwise-ai-frontend1.vercel.app/
+* **Интерактивна API документация (Swagger UI):** https://spendwise-ai-api.onrender.com
 
 | Табло за управление, бюджет и AI OCR скенер | Динамични графики и AI финансов анализ |
 | :---: | :---: |
