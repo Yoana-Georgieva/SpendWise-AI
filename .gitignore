@@ -3,3 +3,4 @@ venvvenv/
 .env
 __pycache__/
 *.db
+.vscode/
