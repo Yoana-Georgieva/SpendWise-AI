@@ -14,7 +14,6 @@ load_dotenv()
 API_KEY = os.getenv("GEMINI_API_KEY")
 client = genai.Client(api_key=API_KEY)
 
-# Списък с модели по ред на приоритет (ако първият е претоварен, пробва втория)
 MODELS_TO_TRY = ["gemini-3.5-flash-lite", "gemini-3.5-flash"]
 
 CATEGORIES = [
@@ -74,7 +73,7 @@ def analyze_receipt(image_bytes: bytes) -> dict:
 
     t0 = time.time()
 
-    # 1. Валидация + смаляване и компресия до лек JPEG (~100 KB вместо 5 MB)
+    
     try:
         image = Image.open(io.BytesIO(image_bytes))
         image.verify()
@@ -98,7 +97,7 @@ def analyze_receipt(image_bytes: bytes) -> dict:
         f'"category" (ТОЧНО една от: {", ".join(CATEGORIES)}).'
     )
 
-    # 2. Бърза заявка в директен JSON режим
+   
     last_error = None
     for model_name in MODELS_TO_TRY:
         try:
@@ -125,10 +124,6 @@ def analyze_receipt(image_bytes: bytes) -> dict:
     if any(code in error_text for code in ("503", "504", "unavailable", "deadline", "429")):
         raise RuntimeError("AI услугата е временно претоварена. Опитай отново след малко.")
     raise ValueError("Не успяхме да разчетем касовата бележка. Опитай с по-ясна снимка.")
-if __name__ == "__main__":
-    test_title = "Бензиностанция ЕКО"
-    result = categorize_expense(test_title)
-    print(f"Разход: {test_title} | Категория: {result}")
 
     
 INSIGHTS_CACHE = {}
@@ -141,7 +136,7 @@ def generate_spending_insights(habits_data: dict) -> dict:
             "tips": []
         }
 
-    # Кеш по текущото състояние на данните (ако добавиш нов разход, хешът се променя автоматично)
+    
     data_str = json.dumps(habits_data, ensure_ascii=False, sort_keys=True)
     cache_key = hashlib.sha256(data_str.encode("utf-8")).hexdigest()
     if cache_key in INSIGHTS_CACHE:
@@ -176,7 +171,7 @@ def generate_spending_insights(habits_data: dict) -> dict:
                 print(f"[INSIGHTS] {model_name} не успя: {e}")
                 continue
 
-    # Резервен автоматичен анализ (ако AI услугата временно дава 503)
+    
     top_cat = habits_data["categories"][0]
     status_text = (
         f"Надвишил си месечния си бюджет с {abs(habits_data['remaining']):.2f} €."

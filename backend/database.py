@@ -197,12 +197,12 @@ def get_month_habits_data(month: str) -> dict:
     )
     expenses = [dict(row) for row in cursor.fetchall()]
 
-    # Месечен бюджет (ако има зададен)
+    
     cursor.execute("SELECT limit_amount FROM budgets WHERE month = ?", (month,))
     budget_row = cursor.fetchone()
     limit_amount = float(budget_row["limit_amount"]) if budget_row else 0.0
 
-    # Разбивка по категории
+    
     cursor.execute(
         """
         SELECT category, ROUND(SUM(amount), 2) AS total, COUNT(*) AS count
@@ -220,7 +220,7 @@ def get_month_habits_data(month: str) -> dict:
     count = len(expenses)
     avg_expense = round(total_spent / count, 2) if count > 0 else 0.0
 
-    # Добавяме процент към всяка категория
+   
     for cat in categories:
         cat["percentage"] = round((cat["total"] / total_spent) * 100, 1) if total_spent > 0 else 0.0
 

@@ -9,7 +9,6 @@ import re
 app = FastAPI(title="SpendWise AI API")
 MAX_FILE_SIZE = 5 * 1024 * 1024  # 5 MB
 
-# Позволяваме на Frontend-а на колежката ти да се свързва с Backend-а (CORS)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -23,11 +22,11 @@ database.init_db()
 class ExpenseCreate(BaseModel):
     title: str
     amount: float
-    date: str  # формат '2026-11-16'
-    category: Optional[str] = None  # Ако не е подадена, AI ще я определи сам!
+    date: str  
+    category: Optional[str] = None  
 
 class BudgetCreate(BaseModel):
-    month: str  # формат '2026-11'
+    month: str 
     limit_amount: float
 
 
@@ -63,14 +62,12 @@ def create_expense(expense: ExpenseCreate):
 @app.post("/scan-receipt")
 async def scan_receipt(file: UploadFile = File(...)):
     """Приема снимка на касова бележка, валидира я, извлича данните с AI/OCR и записва разхода."""
-    # 1. Проверка на типа на файла
     if not file.content_type or not file.content_type.startswith("image/"):
         raise HTTPException(
             status_code=400,
             detail="Неподдържан формат. Качи изображение (JPG, PNG, WEBP)."
         )
-
-    # 2. Еднократно четене на файла и проверка за празен / твърде голям файл
+    
     contents = await file.read()
     if not contents:
         raise HTTPException(
@@ -84,7 +81,6 @@ async def scan_receipt(file: UploadFile = File(...)):
             detail="Файлът е твърде голям. Максималният позволен размер е 5 MB."
         )
 
-    # 3. AI/OCR анализ с ясни HTTP грешки
     try:
         receipt_data = ai_service.analyze_receipt(contents)
     except ValueError as e:
@@ -94,7 +90,6 @@ async def scan_receipt(file: UploadFile = File(...)):
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Неочаквана грешка при сканиране: {str(e)}")
 
-    # 4. Безопасен запис в базата с резервни стойности по подразбиране
     try:
         new_id = database.add_expense(
             title=receipt_data.get("title", "Неизвестен магазин"),
