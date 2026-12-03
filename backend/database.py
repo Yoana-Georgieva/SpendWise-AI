@@ -3,58 +3,63 @@ import sqlite3
 DB_NAME = "spendwise.db"
 
 def get_db_connection():
-    """Помощна функция, която отваря връзка и прави редовете да приличат на речници."""
-    conn = sqlite3.connect(DB_NAME)
+    """Помощна функция, която отваря връзка с изчакване и редове като речници."""
+    conn = sqlite3.connect(DB_NAME, timeout=30.0, check_same_thread=False)
     conn.row_factory = sqlite3.Row
     return conn
 
 def init_db():
-    conn = sqlite3.connect(DB_NAME)
-    cursor = conn.cursor()
+    conn = get_db_connection()
+    try:
+        cursor = conn.cursor()
 
-    cursor.execute("""
-        CREATE TABLE IF NOT EXISTS expenses (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            title TEXT NOT NULL,
-            amount REAL NOT NULL,
-            category TEXT NOT NULL,
-            date TEXT NOT NULL,
-            source TEXT DEFAULT 'manual'
-        )
-    """)
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS expenses (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                title TEXT NOT NULL,
+                amount REAL NOT NULL,
+                category TEXT NOT NULL,
+                date TEXT NOT NULL,
+                source TEXT DEFAULT 'manual'
+            )
+        """)
 
-    cursor.execute("""
-        CREATE TABLE IF NOT EXISTS budgets (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            month TEXT UNIQUE NOT NULL,
-            limit_amount REAL NOT NULL
-        )
-    """)
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS budgets (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                month TEXT UNIQUE NOT NULL,
+                limit_amount REAL NOT NULL
+            )
+        """)
 
-    conn.commit()
-    conn.close()
-    print("Базата данни и таблиците са създадени успешно!")
+        conn.commit()
+        print("Базата данни и таблиците са създадени успешно!")
+    finally:
+        conn.close()
 
 def add_expense(title: str, amount: float, category: str, date: str, source: str = 'manual'):
     conn = get_db_connection()
-    cursor = conn.cursor()
-    cursor.execute("""
-        INSERT INTO expenses (title, amount, category, date, source)
-        VALUES (?, ?, ?, ?, ?)
-    """, (title, amount, category, date, source))
-    conn.commit()
-    new_id = cursor.lastrowid  
-    conn.close()
-    return new_id
+    try:
+        cursor = conn.cursor()
+        cursor.execute("""
+            INSERT INTO expenses (title, amount, category, date, source)
+            VALUES (?, ?, ?, ?, ?)
+        """, (title, amount, category, date, source))
+        conn.commit()
+        return cursor.lastrowid
+    finally:
+        conn.close()
 
 def delete_expense(expense_id: int) -> bool:
-    conn = sqlite3.connect(DB_NAME)
-    cursor = conn.cursor()
-    cursor.execute("DELETE FROM expenses WHERE id = ?", (expense_id,))
-    deleted_rows = cursor.rowcount
-    conn.commit()
-    conn.close()
-    return deleted_rows > 0
+    conn = get_db_connection()
+    try:
+        cursor = conn.cursor()
+        cursor.execute("DELETE FROM expenses WHERE id = ?", (expense_id,))
+        deleted_rows = cursor.rowcount
+        conn.commit()
+        return deleted_rows > 0
+    finally:
+        conn.close()
 
 def get_all_expenses():
     conn = get_db_connection()
